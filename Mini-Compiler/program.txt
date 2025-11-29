@@ -1,0 +1,5 @@
+var		total;
+assign total -3
+var_secret
+Show total
+assign count 5a
