@@ -1,5 +1,9 @@
-var		total;
-assign total -3
-var_secret
-Show total
-assign count 5a
+var x 
+show x
+assign y 5
+var x
+var z
+inc z
+var a
+assign a 3
+show a

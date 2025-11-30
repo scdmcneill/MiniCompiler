@@ -125,7 +125,7 @@
   <ItemGroup>
     <ClCompile Include="LexicalAnalysis.h" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="SemanticAnalysis.cpp" />
+    <ClCompile Include="SemanticAnalysis.h" />
     <ClCompile Include="SyntaxAnalysis.h" />
   </ItemGroup>
   <ItemGroup>

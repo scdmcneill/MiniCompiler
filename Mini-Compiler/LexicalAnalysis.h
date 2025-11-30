@@ -3,11 +3,28 @@
 #include <string>
 #include <unordered_set>
 #include <iostream>
+#include <sstream>
 
-namespace lexicalAnalysis {
+enum class TokenType {
+	var,
+	assign,
+	inc,
+	show,
+	Identifier,
+	Number,
+	Invalid
+};
+
+struct Token {
+	TokenType type;
+	std::string lexeme;
+};
+
+namespace lexical {
 	using std::string;
 	using std::vector;
-	using words = vector<string>;
+	using LinesOfCode = vector<string>;
+	using Tokens = vector<Token>;
 	
 	const std::unordered_set<string> RESERVED_WORDS{
 		"var",
@@ -17,89 +34,102 @@ namespace lexicalAnalysis {
 	};
 }
 
-using namespace lexicalAnalysis;
+using namespace lexical;
 
 class LexicalAnalysis {
 public:
-	
-	bool isValidToken(const string& token) {
-		bool beginsLowerCase;
-		bool containsNoSpecialChars;
-		bool validToken;
+	bool isValidIdentifier(const string& lexeme) {
+		if (lexeme.empty())
+			return false;
+		
+		unsigned char firstChar = static_cast<unsigned char>(lexeme[0]);
 
-		char beginningChar = token.at(0);
-
-		if (!std::islower(beginningChar))
-			beginsLowerCase = false;
-		else
-			beginsLowerCase = true;
-
-		// Ensure Identifier does not contain special characters
-		for (char c : token) {
+		if (!std::islower(firstChar)) {
+			return false;
+		}
+			
+		for (size_t index = 1; index < lexeme.size(); ++index) {
+			unsigned char c = static_cast<unsigned char>(lexeme[index]);
 			if (!std::isalnum(c)) {
-				containsNoSpecialChars = false;
-				break;
+				return false;
 			}
-			else
-				containsNoSpecialChars = true;
 		}
 
-		if (beginsLowerCase == false || containsNoSpecialChars == false)
-			validToken = false;
-		else
-			validToken = true;
-
-		return validToken;
+		if (isReservedWord(lexeme)) {
+			return false;
+		}
+		
+		return true;
 	}
 
-	bool isValidNumber(const string& number) {
-		bool isPositiveNumber;
-		bool isFloatingPoint;
-		bool validNumber;
-
-		int num = std::stoi(number);
-		if (num < 0)
-			isPositiveNumber = false;
-		else
-			isPositiveNumber = true;
-
-		for (char c : number) {
-			if (c == '.') {
-				isFloatingPoint = true;
-				break;
-			}
-			else
-				isFloatingPoint = false;
+	bool isValidNumber(const string& lexeme) {
+		if (lexeme.empty())
+			return false;
+	
+		for (unsigned char c : lexeme) {
+			if (!std::isdigit(c))
+				return false;
 		}
-
-		if (!isPositiveNumber || isFloatingPoint) {
-			validNumber = false;
-		}
-		else
-			validNumber = true;
+		return true;
 	}
 
 	bool isReservedWord(const string& token) {
 		return RESERVED_WORDS.count(token) > 0;
 	}
+	
+	Tokens tokenizeLine(const string& lineOfCode) {
+		Tokens tokens;
+		std::istringstream stream(lineOfCode);
+		string lexeme;
 
-	void lexicalAnalysis(const words& tokens) {
-		for (const string& token : tokens) {
-			bool validToken = isValidToken(token);
-			bool validNumber = isValidNumber(token);
+		while (stream >> lexeme) {
+			if (lexeme == "var") {
+				tokens.push_back({ TokenType::var, lexeme });
+			}
+			else if (lexeme == "assign") {
+				tokens.push_back({ TokenType::assign, lexeme });
+			}
+			else if (lexeme == "inc") {
+				tokens.push_back({ TokenType::inc, lexeme });
+			}
+			else if (lexeme == "show") {
+				tokens.push_back({ TokenType::show, lexeme });
+			}
+			else if (isValidNumber(lexeme)) {
+				tokens.push_back({ TokenType::Number, lexeme });
+			}
+			else if (isValidIdentifier(lexeme)) {
+				tokens.push_back({ TokenType::Identifier, lexeme });
+			}
+			else {
+				tokens.push_back({ TokenType::Invalid, lexeme });
+			}
+		}
+		return tokens;
+	}
+
+	int checkLexical(const LinesOfCode& program) {
+		int lexicalErrorCount = 0;
+		for (const string& line : program) {
+			lexicalErrors.clear();
+			Tokens lineTokens = tokenizeLine(line);
 			
-			if (!validToken || !validNumber) {
-				lexicalErrors.push_back(token);
+			for (const Token& token : lineTokens) {
+				if (token.type == TokenType::Invalid) {
+					lexicalErrors.push_back(token);
+				}
 			}
-		}
 
-		if (!lexicalErrors.empty()) {
-			for (string error : lexicalErrors) {
-				std::cout << "Invalid Token: " << error << '\n';
+			if (!lexicalErrors.empty()) {
+				for (const Token& error : lexicalErrors) {
+					std::cout << "Invalid Token: " << error.lexeme << '\n';
+					lexicalErrorCount++;
+				}
 			}
 		}
+		return lexicalErrorCount;
 	}
 
 private:
-	words lexicalErrors;
+	Tokens lexicalErrors;
 };

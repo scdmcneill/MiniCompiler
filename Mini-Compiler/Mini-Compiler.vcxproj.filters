@@ -21,7 +21,7 @@
     <ClCompile Include="SyntaxAnalysis.h">
       <Filter>Header Files</Filter>
     </ClCompile>
-    <ClCompile Include="SemanticAnalysis.cpp">
+    <ClCompile Include="SemanticAnalysis.h">
       <Filter>Header Files</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp">
